@@ -3,127 +3,77 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Tourism review sentiment</title>
-    <link rel="stylesheet" href="style.css" />
+    <title>Tourism Review Sentiment</title>
+    <link rel="stylesheet" href="/static/style.css" />
   </head>
   <body>
     <main>
-      <h1>Tourism review sentiment</h1>
-      <p class="description">
-        Paste a tourism review. The model labels it Positive, Neutral or
-        Negative.
-      </p>
+      <header>
+        <h1>Tourism Review Sentiment</h1>
+        <p class="description">
+          Paste a tourism review to classify it as Positive, Neutral, or
+          Negative.
+        </p>
+      </header>
 
-      <fieldset>
-        <legend><label for="review">Review</label></legend>
-        <textarea id="review" placeholder="Paste a review here"></textarea>
-      </fieldset>
+      <div class="layout">
+        <section class="column" aria-label="Review input">
+          <div class="panel">
+            <label class="panel-label" for="review">Review</label>
+            <textarea
+              id="review"
+              placeholder="Paste a review here..."
+              spellcheck="false"
+            ></textarea>
+          </div>
 
-      <fieldset>
-        <legend>Examples</legend>
-        <div class="examples">
-          <button
-            type="button"
-            class="example"
-            data-text="The hotel was spotless, the staff were friendly, and the beach was only a five minute walk away. We would love to come back."
-          >
-            Positive
-          </button>
-          <button
-            type="button"
-            class="example"
-            data-text="The room was clean but small, and breakfast was average. Nothing special, but nothing bad either."
-          >
-            Neutral
-          </button>
-          <button
-            type="button"
-            class="example"
-            data-text="The restaurant was dirty, our food arrived cold after an hour, and the waiter was rude. A complete waste of money."
-          >
-            Negative
-          </button>
-        </div>
-      </fieldset>
+          <div class="actions">
+            <button id="classify" type="button">Classify</button>
+          </div>
 
-      <div class="bar">
-        <button id="classify" type="button">Classify</button>
+          <div class="panel">
+            <div class="panel-label">Examples</div>
+            <div class="examples">
+              <button
+                type="button"
+                class="example"
+                data-text="The hotel was spotless, the staff were friendly, and the beach was only a five minute walk away. We would love to come back."
+              >
+                Positive
+              </button>
+              <button
+                type="button"
+                class="example"
+                data-text="The room was clean but small, and breakfast was average. Nothing special, but nothing bad either."
+              >
+                Neutral
+              </button>
+              <button
+                type="button"
+                class="example"
+                data-text="The restaurant was dirty, our food arrived cold after an hour, and the waiter was rude. A complete waste of money."
+              >
+                Negative
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section
+          class="column result-column"
+          aria-label="Classification result"
+        >
+          <div class="panel result-panel">
+            <div class="panel-label">Result</div>
+            <div id="result" role="status" aria-live="polite" class="idle">
+              <div id="result-caption">Sentiment</div>
+              <div id="result-value">Not classified yet</div>
+            </div>
+          </div>
+        </section>
       </div>
-
-      <fieldset>
-        <legend>Result</legend>
-        <div id="result" class="idle">No result yet</div>
-      </fieldset>
     </main>
 
-    <script>
-      const reviewBox = document.getElementById("review");
-      const classifyButton = document.getElementById("classify");
-      const result = document.getElementById("result");
-
-      function showMessage(message, type) {
-        result.textContent = message;
-        result.className = type;
-      }
-
-      function showLabel(label) {
-        const word = document.createElement("span");
-        word.textContent = label;
-        word.className = "label " + label;
-
-        result.className = "";
-        result.textContent = "Sentiment: ";
-        result.append(word);
-      }
-
-      async function classify() {
-        const review = reviewBox.value.trim();
-
-        if (!review) {
-          showMessage("Enter a review first.", "error");
-          return;
-        }
-
-        classifyButton.disabled = true;
-        showMessage("Waiting for the model", "idle");
-
-        try {
-          const response = await fetch("/classify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ review }),
-          });
-
-          if (!response.ok) {
-            throw new Error("Server error");
-          }
-
-          const data = await response.json();
-          const labels = ["Positive", "Neutral", "Negative"];
-
-          if (labels.includes(data.label)) {
-            showLabel(data.label);
-          } else {
-            showMessage(
-              "Could not classify: " + (data.error || "Unknown error"),
-              "error",
-            );
-          }
-        } catch (error) {
-          showMessage("Could not reach the server.", "error");
-        } finally {
-          classifyButton.disabled = false;
-        }
-      }
-
-      classifyButton.addEventListener("click", classify);
-
-      document.querySelectorAll(".example").forEach((button) => {
-        button.addEventListener("click", () => {
-          reviewBox.value = button.dataset.text;
-          showMessage("No result yet", "idle");
-        });
-      });
-    </script>
+    <script src="/static/app.js" defer></script>
   </body>
 </html>

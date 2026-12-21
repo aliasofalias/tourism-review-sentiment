@@ -1,0 +1,47 @@
+services:
+  web:
+    build: .
+    container_name: tourism-web
+    init: true
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      model-init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    container_name: tourism-ollama
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  model-init:
+    image: curlimages/curl:8.12.1
+    container_name: tourism-model-init
+    depends_on:
+      ollama:
+        condition: service_healthy
+    entrypoint: ["curl"]
+    command:
+      - "--fail"
+      - "--show-error"
+      - "--silent"
+      - "--request"
+      - "POST"
+      - "http://ollama:11434/api/pull"
+      - "--header"
+      - "Content-Type: application/json"
+      - "--data"
+      - '{"model":"qwen3.5:0.8b","stream":false}'
+    restart: "no"
+
+volumes:
+  ollama_data:
