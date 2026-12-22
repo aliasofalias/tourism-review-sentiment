@@ -1,6 +1,6 @@
 # Tourism Sentiment Analysis
 
-A web application that classifies tourism reviews into Positive, Neutral, or Negative sentiment using a locally hosted language model.
+A web application that classifies tourism reviews into Positive, Neutral, Negative or Invalid sentiment using a locally hosted language model.
 
 ## Requirements
 
@@ -36,6 +36,7 @@ Submit a tourism review to receive one of three sentiment classifications:
 - Positive
 - Neutral
 - Negative
+- Invalid
 
 ## Architecture
 
